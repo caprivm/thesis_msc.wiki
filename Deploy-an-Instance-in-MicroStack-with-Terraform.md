@@ -14,7 +14,7 @@ sudo mv terraform /usr/local/bin/
 ```
 Next, for validating the installation. In CLI you should see Terraform version printed out.
 ```console
-foo@bar:~$ terraform version
+capri@caprivm:~$ terraform version
 Terraform v0.13.4
 ```
 
@@ -37,7 +37,7 @@ openstack image create --container-format bare --disk-format qcow2 --file debian
 ```
 Next, verify that the image is defined. Assume that you have `alias openstack="microstack.openstack"` configured.
 ```console
-foo@bar:~$ openstack image list
+capri@caprivm:~$ openstack image list
 +--------------------------------------+---------------+--------+
 | ID                                   | Name          | Status |
 +--------------------------------------+---------------+--------+
@@ -56,7 +56,7 @@ You can assign an application credential role. In this case, for Terraform we ch
 * **application_credential_secret:** As shown in the last image, a secret will be generated for you if you don't provide your own secret. Once application credential is created, the secret will be revealed once. Remember that if you lose the secret, you will have to generate a new application credential. In our case, the application credential secret is:  `application_credential_secret: "sJbZXO0c3lxCvRwm8Udjq96vgUC0jATceyPQrA-1r_9K_Dtovgu4ueU-XZ4_aywCr8OGx2BPSK3kwwslwkIaNg"`
 * **application_credential_id:** When you create an application credential, OpenStack assign an ID that can be shown in the UI or typing `openstack application credential list` in CLI. The result is shown below. In this example, the ID corresponds to `terraform_prov`.
 ```console
-foo@bar:~$ openstack application credential list
+capri@caprivm:~$ openstack application credential list
 +----------------------------------+----------------+----------------------------------+
 | ID                               | Name           | Project ID                       |
 +----------------------------------+----------------+----------------------------------+
@@ -67,7 +67,7 @@ foo@bar:~$ openstack application credential list
 * **user_name:** By default, in MicroStack installation the username is `admin`. If you created another user, be sure which user you are going to use in Terraform configuration.
 * **user_id:** In the same way that application credential ID, OpenStack assign an ID for each user in platform. You can consult both `user_name` and `user_id` in the UI or typing `openstack user list` in CLI. The result is shown below.
 ```console
-foo@bar:~$ openstack user list
+capri@caprivm:~$ openstack user list
 +----------------------------------+-----------+
 | ID                               | Name      |
 +----------------------------------+-----------+
@@ -81,7 +81,7 @@ foo@bar:~$ openstack user list
 ```
 * **tenant_id:** You can consult the tenant ID in the _OpenRC_ file that OpenStack provides or typing `openstack project list` in CLI. In the _OpenRC_ file the tenant ID is the same project ID. The result is shown below. In this case, the tenant ID that corresponds to `admin` user is if interest to us.
 ```console
-foo@bar:~$ openstack project list
+capri@caprivm:~$ openstack project list
 +----------------------------------+---------+
 | ID                               | Name    |
 +----------------------------------+---------+
@@ -91,7 +91,7 @@ foo@bar:~$ openstack project list
 ```
 * **region:** By default in MicroStack installation the region is `microstack`. You can consult it typing `openstack region list` or in the _OpenRC_ file. The result is shown below.
 ```console
-foo@bar:~$ openstack region list
+capri@caprivm:~$ openstack region list
 +------------+---------------+-------------+
 | Region     | Parent Region | Description |
 +------------+---------------+-------------+
@@ -296,7 +296,7 @@ terraform apply
 ```
 When finish, the CLI shown `Apply complete! Resources: 9 added, 0 changed, 0 destroyed` in some part of log. For double check that Terraform is managing these resources execute the next command. You will see similar messages in your CLI.
 ```console
-foo@bar:~$ terraform state list
+capri@caprivm:~$ terraform state list
 data.openstack_images_image_v2.debian-buster
 data.template_cloudinit_config.debian
 data.template_file.debian
@@ -310,14 +310,28 @@ openstack_networking_secgroup_rule_v2.node_exporter
 openstack_networking_secgroup_rule_v2.ssh
 openstack_networking_secgroup_v2.buster
 ```
-Moreover, we can see if the instance was created in the OpenStack UI.
-> IMAGEN CON LA INSTANCIA CREADA EN OPENSTACK
+Moreover, we can see if the instance was created in the OpenStack UI. For this, click on Admin page, next on Compute and next on Instances. In your screen you must see some like this.
 
-Now, let's access via SSH to the instance using the password provided in the `cloud-config` file. Use the floating IP configured in OpenStack. In Our case `10.20.20.167`.
-```bash
-ssh debian@10.20.20.167
+![Instance Created](https://github.com/caprivm/thesis_msc/blob/master/docs/images/oepnstackUI_instance_created_evidence.PNG)
+
+Now, let's access via SSH to the instance using the password provided in the `cloud-config` file. Use the floating IP configured in OpenStack. In Our case `10.20.20.167`. Be sure that the instance is on.
+```console
+capri@caprivm:~$ ssh debian@10.20.20.167
+debian@10.20.20.167's password:
+Linux debian-buster 4.19.0-11-cloud-amd64 #1 SMP Debian 4.19.146-1 (2020-09-17) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Thu Oct  8 00:21:03 2020 from 10.20.20.1
+debian@debian-buster:~$
 ```
 Finally, run the next command to see if the `prometheus-node-exporter` package is running into instance.
-```bash
-ps aux | grep -i prometh
+```console
+debian@debian-buster:~$ ps aux | grep -i prometh
+prometh+   408  0.0  2.0 335540 10364 ?        Ssl  21:10   0:00 /usr/bin/prometheus-node-exporter
+debian     856  0.0  0.1   6148   884 pts/0    S+   21:10   0:00 grep -i prometh
 ```
