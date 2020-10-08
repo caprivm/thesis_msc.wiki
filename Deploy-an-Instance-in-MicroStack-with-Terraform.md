@@ -3,7 +3,7 @@
 ## Install Terraform
 This procedure summarizes the Terraform installation. Go to [this link](https://www.terraform.io/downloads.html) and download the `.zip` file for your operating system (OS). In our case, the OS is Ubuntu 20.04 LTS. Next, unzip the file and copy the Terraform file in `bin` files. The steps (in our case) are next.
 
-```bash
+```shell
 sudo apt update && sudo apt upgrade
 sudo apt install -y zip
 # At time of writing, Terraform latest stable version is 0.13.4
@@ -12,11 +12,13 @@ unzip terraform*.zip
 sudo rm terraform*.zip
 sudo mv terraform /usr/local/bin/
 ```
-Next, for validating the installation.
-```bash
-terraform version
+Next, for validating the installation. In CLI you should see Terraform version printed out.
+```console
+foo@bar:~$ terraform version
+Terraform v0.13.4
 ```
-In CLI you should see Terraform version printed out. Now, before initialize Terraform, create the the next folders.
+
+Now, before initialize Terraform, create the the next folders.
 ```bash
 mkdir ~/terraform && cd ~/terraform
 mkdir openstack
@@ -28,21 +30,20 @@ By default, MicroStack only includes the CirrOS image. While it is useful for te
 
 For this experiment, we use a Debian Buster image. The next steps shows how to download the OpenStack compatible image and add to the cloud platform.
 ```bash
-# Download the image
+# (i) Download the image
 wget https://cdimage.debian.org/cdimage/openstack/current/debian-10.6.0-openstack-amd64.qcow2
-# Add the image to OpenStack
+# (ii) Add the image to OpenStack
 openstack image create --container-format bare --disk-format qcow2 --file debian-9-openstack-amd64.qcow2 debian-buster
 ```
 Next, verify that the image is defined:
 ```bash
 # Assume that you have alias openstack="microstack.openstack" configured
-openstack image list
-# In the same CLI you will see some like this
+foo@bar:~$ openstack image list
 +--------------------------------------+---------------+--------+
 | ID                                   | Name          | Status |
 +--------------------------------------+---------------+--------+
-| eb4ec0e3-4ca4-4f4e-8b2a-58a5c4a21bbc | cirros        | active |
-| 8559ed3c-a9ba-43a0-8508-a637be6dedce | debian-buster | active |
+| cf5aa2d9-1ed6-4292-975c-ff0d7ae121ec | cirros        | active |
+| b4e47934-c000-467c-bced-bb7f17d31373 | debian-buster | active |
 +--------------------------------------+---------------+--------+
 ```
 The advantage of this image (and many others) is that it allow the use of `cloud-init` file, allowing you to specify first-time boot configuration, package installation and remote access credentials like SSH passwords.
