@@ -21,15 +21,24 @@ To get a single-node OpenStack cloud up and running with MicroStack, the minimum
 
 ## Install MicroStack
 Install MicroStack from Edge channel and developer mode. This install mode is recommended for testing all OpenStack functionalities. This installation is not recommended for production. The steps for installation are:
-
 ```bash
 sudo apt update && sudo apt upgrade
 sudo apt install snapd
 sudo snap install microstack --devmode --edge
-sudo microstack.init --auto
 ```
 When the installation process has finished you should see the following message on the terminal:
 ```bash
 microstack (beta) stein from Canonical✓ installed
 ```
-At the time of writing, the installed version of OpenStack was Stein. However, being a Snap, MicroStack is published in channels which are made up of a track and an expected level of stability. With `sudo snap info microstack` command you can see which versions are currently available.
+MicroStack needs to be initialised, so that networks and databases get configured. To do this, run:
+```bash
+sudo microstack.init --auto # Wait 20-25 minutes
+```
+Once this complete your OpenStack cloud will be up and running. At the time of writing, the installed version of OpenStack was _**Stein**_. However, being a Snap, MicroStack is published in channels which are made up of a track and an expected level of stability. With `sudo snap info microstack` command you can see which versions are currently available.
+
+## Interact with OpenStack
+To interact with your cloud via the web GUI visit `http://localhost:80/` and log in with the following credentials:
+```
+username: admin
+password: keystone
+```
