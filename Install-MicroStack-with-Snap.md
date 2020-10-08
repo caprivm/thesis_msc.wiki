@@ -45,12 +45,17 @@ password: keystone
 ```
 If everything goes fine, you should see the next page. You can now start playing with your OpenStack installation (i.e. create additional users, launch instances, etc.).
 
-![Login UI](https://github.com/caprivm/thesis_msc/blob/master/docs/images/oepnstackUI_login_interface.PNG)
+![Login UI](https://github.com/caprivm/thesis_msc/blob/master/docs/images/oepnstackUI_first_screen.PNG)
 
 ### Interact with CLI
 You can also interact with your OpenStack cloud via the CLI by using the `microstack.openstack` command. The syntax is identical to the client delivered by the [python-openstackclient](https://docs.openstack.org/python-openstackclient/latest/cli/command-list.html) package. For example, to list available OpenStack images run:
-```bash
-microstack.openstack image list
+```console
+capri@caprivm:~$ microstack.openstack image list
++--------------------------------------+---------------+--------+
+| ID                                   | Name          | Status |
++--------------------------------------+---------------+--------+
+| cf5aa2d9-1ed6-4292-975c-ff0d7ae121ec | cirros        | active |
++--------------------------------------+---------------+--------+
 ```
 You can run `microstack.openstack --help` to get a list of available subcommands and their required syntax. To streamline the commands with `microstack.openstack` you can add an `alias` in Ubuntu. For this, open the `bashrc` file and add a line with the alias that you want. The steps are next:
 ```bash
