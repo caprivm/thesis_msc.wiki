@@ -12,6 +12,7 @@ The official OpenStack map gives you an view of the landscape to see where those
 
 ![OpenStack_landscape](https://github.com/caprivm/thesis_msc/blob/master/docs/images/openstack-map-v20190601.svg)
 
+_**Reference:**_ _https://www.openstack.org/software/_
 ## Hardware Requirements
 To get a single-node OpenStack cloud up and running with MicroStack, the minimum hardware and operative system requirements are:
 * 4 vCPU
@@ -36,7 +37,7 @@ sudo microstack.init --auto # Wait 20-25 minutes
 ```
 Once this complete your OpenStack cloud will be up and running. At the time of writing, the installed version of OpenStack was _**Stein**_. However, being a Snap, MicroStack is published in channels which are made up of a track and an expected level of stability. With `sudo snap info microstack` command you can see which versions are currently available.
 
-## Interact with OpenStack
+### Interact with OpenStack
 To interact with your cloud via the web GUI visit `http://localhost:80/` and log in with the following credentials:
 ```
 username: admin
@@ -58,6 +59,13 @@ alias openstack="microstack.openstack"
 # Save the file with CTRL+O + YES, and close with CTRL + X
 ```
 Now, you can run commands without `microstack` prefix. For example, to list available OpenStack images run:
-```bash
-openstack image list
+```console
+capri@caprivm:~$ openstack image list
++--------------------------------------+---------------+--------+
+| ID                                   | Name          | Status |
++--------------------------------------+---------------+--------+
+| cf5aa2d9-1ed6-4292-975c-ff0d7ae121ec | cirros        | active |
++--------------------------------------+---------------+--------+
 ```
+
+_**Reference:**_ _https://yetiops.net/posts/prometheus-service-discovery-openstack/_
