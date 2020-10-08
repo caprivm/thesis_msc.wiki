@@ -42,3 +42,22 @@ To interact with your cloud via the web GUI visit `http://localhost:80/` and log
 username: admin
 password: keystone
 ```
+If everything goes fine, you should see the next page. You can now start playing with your OpenStack installation (i.e. create additional users, launch instances, etc.).
+> IMAGEN DE LA WEB UI INICIAL UNA VEZ SE INICIA SESIÓN
+
+### Interact with CLI
+You can also interact with your OpenStack cloud via the CLI by using the `microstack.openstack` command. The syntax is identical to the client delivered by the [python-openstackclient](https://docs.openstack.org/python-openstackclient/latest/cli/command-list.html) package. For example, to list available OpenStack images run:
+```bash
+microstack.openstack image list
+```
+You can run `microstack.openstack --help` to get a list of available subcommands and their required syntax. To streamline the commands with `microstack.openstack` you can add an `alias` in Ubuntu. For this, open the `bashrc` file and add a line with the alias that you want. The steps are next:
+```bash
+sudo nano ~/.bashrc
+# Add the next line to the end of file (or in the alias subsection)
+alias openstack="microstack.openstack"
+# Save the file with CTRL+O + YES, and close with CTRL + X
+```
+Now, you can run commands without `microstack` prefix. For example, to list available OpenStack images run:
+```bash
+openstack image list
+```
