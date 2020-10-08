@@ -35,9 +35,8 @@ wget https://cdimage.debian.org/cdimage/openstack/current/debian-10.6.0-openstac
 # (ii) Add the image to OpenStack
 openstack image create --container-format bare --disk-format qcow2 --file debian-9-openstack-amd64.qcow2 debian-buster
 ```
-Next, verify that the image is defined:
-```bash
-# Assume that you have alias openstack="microstack.openstack" configured
+Next, verify that the image is defined. Assume that you have `alias openstack="microstack.openstack"` configured.
+```console
 foo@bar:~$ openstack image list
 +--------------------------------------+---------------+--------+
 | ID                                   | Name          | Status |
@@ -49,33 +48,111 @@ foo@bar:~$ openstack image list
 The advantage of this image (and many others) is that it allow the use of `cloud-init` file, allowing you to specify first-time boot configuration, package installation and remote access credentials like SSH passwords.
 
 ## Configure the Application Credential for Terraform
-To generate an application credential, in this case, we use the user interface (UI). In UI go to the application credential tab and click there. In screen you must be show the next form.
-> FORMULARIO QUE SALE CUANDO LE DA CLIC A LA PÁGINA DE APPLICATION CREDENTIAL.
+To generate an application credential we use the user interface (UI). In UI go to the application credential tab in the Identity page and click there. In screen you must be show the next form.
 
-You can assign an application credential role. In this case, for Terraform we choose the _**admin**_ role. Please consider several additional definition to take in account for Terraform configuration:
-* **application_credential_secret:** As shown in the last image, a secret will be generated for you if you don't provide your own secret. Once application credential is created, the secret will be revealed once. Remember that if you lose the secret, you will have to generate a new application credential.
-* **application_credential_id:** When you create an application credential, OpenStack assign an ID that can be shown in the UI or typing `openstack application credential list` in CLI.
-* **user_name:** By default, in MicroStack installation the username is _**admin**_. If you created another user, be sure which user you are going to use in Terraform configuration.
-* **user_id:** In the same way that application credential ID, OpenStack assign an ID for each user in platform. You can consult it in the UI or typing `openstack user list` in CLI.
-* **tenant_id:** You can consult the tenant ID in the _OpenRC_ file that OpenStack provides or typing `openstack project list` in CLI.
-* **region:** By default in MicroStack installation the region is _**microstack**_. You can consult it typing `openstack region list` or in the _OpenRC_ file.
-* **auth_url:** The identity service in Keystone OpenStack, provide an endpoint for authentication and authorization. This endpoint can be consulted in _OpenRC_ file. By default in MicroStack installation (_Stein_ version) is `http://<IP>:5000/v3/`.
+![application_credential_form](https://github.com/caprivm/thesis_msc/blob/master/docs/images/oepnstackUI_application_credentials_form.PNG)
 
-An example for the _OpenRC_ file is:
+You can assign an application credential role. In this case, for Terraform we choose the `admin` role. Please consider several additional definition for Terraform configuration:
+* **application_credential_secret:** As shown in the last image, a secret will be generated for you if you don't provide your own secret. Once application credential is created, the secret will be revealed once. Remember that if you lose the secret, you will have to generate a new application credential. In our case, the application credential secret is:  `application_credential_secret: "sJbZXO0c3lxCvRwm8Udjq96vgUC0jATceyPQrA-1r_9K_Dtovgu4ueU-XZ4_aywCr8OGx2BPSK3kwwslwkIaNg"`
+* **application_credential_id:** When you create an application credential, OpenStack assign an ID that can be shown in the UI or typing `openstack application credential list` in CLI. The result is shown below. In this example, the ID corresponds to `terraform_prov`.
+```console
+foo@bar:~$ openstack application credential list
++----------------------------------+----------------+----------------------------------+
+| ID                               | Name           | Project ID                       |
++----------------------------------+----------------+----------------------------------+
+| 880a9c2fa37d4164b36da41bec63b1da | prometheus_sd  | 86bc6ac1721143f4919d221d39079696 |
+| 0c87aac399244f52800f2ffab484d3d4 | terraform_prov | 86bc6ac1721143f4919d221d39079696 |
++----------------------------------+----------------+----------------------------------+
+```
+* **user_name:** By default, in MicroStack installation the username is `admin`. If you created another user, be sure which user you are going to use in Terraform configuration.
+* **user_id:** In the same way that application credential ID, OpenStack assign an ID for each user in platform. You can consult both `user_name` and `user_id` in the UI or typing `openstack user list` in CLI. The result is shown below.
+```console
+foo@bar:~$ openstack user list
++----------------------------------+-----------+
+| ID                               | Name      |
++----------------------------------+-----------+
+| 4dfe6f20436047159e21fc8ae0efbb9a | admin     |
+| 7b796b466a584806b935a5e7f9ca55c7 | placement |
+| f2074b6245024a818031490e63498b5a | nova      |
+| e46d986420c34955947ddd1269a795c6 | neutron   |
+| 9bf81ea77a904742a4fd11f0a6b0f5ed | glance    |
+| 685d6e3dd7684dd39c4c3b7cde495f12 | cinder    |
++----------------------------------+-----------+
+```
+* **tenant_id:** You can consult the tenant ID in the _OpenRC_ file that OpenStack provides or typing `openstack project list` in CLI. In the _OpenRC_ file the tenant ID is the same project ID. The result is shown below. In this case, the tenant ID that corresponds to `admin` user is if interest to us.
+```console
+foo@bar:~$ openstack project list
++----------------------------------+---------+
+| ID                               | Name    |
++----------------------------------+---------+
+| 08d668ff3bd74909a69e0d2246ac831e | service |
+| 86bc6ac1721143f4919d221d39079696 | admin   |
++----------------------------------+---------+
+```
+* **region:** By default in MicroStack installation the region is `microstack`. You can consult it typing `openstack region list` or in the _OpenRC_ file. The result is shown below.
+```console
+foo@bar:~$ openstack region list
++------------+---------------+-------------+
+| Region     | Parent Region | Description |
++------------+---------------+-------------+
+| microstack | None          |             |
++------------+---------------+-------------+
+```
+* **auth_url:** The identity service in Keystone OpenStack, provide an endpoint for authentication and authorization. This endpoint can be consulted in _OpenRC_ file. By default in MicroStack installation (_Stein_ version) is `http://localhost:5000/v3/`. In our _OpenRC_ file is: `auth_url: "http://10.20.20.1:5000/v3/"`
+
+An example for our _OpenRC_ file is:
 ```bash
+#!/usr/bin/env bash
+# To use an OpenStack cloud you need to authenticate against the Identity
+# service named keystone, which returns a **Token** and **Service Catalog**.
+# The catalog contains the endpoints for all services the user/tenant has
+# access to - such as Compute, Image Service, Identity, Object Storage, Block
+# Storage, and Networking (code-named nova, glance, keystone, swift,
+# cinder, and neutron).
+#
+# *NOTE*: Using the 3 *Identity API* does not necessarily mean any other
+# OpenStack API is version 3. For example, your cloud provider may implement
+# Image API v1.1, Block Storage API v2, and Compute API v2.0. OS_AUTH_URL is
+# only for the Identity API served through keystone.
+export OS_AUTH_URL=http://10.20.20.1:5000/v3/
+# With the addition of Keystone we have standardized on the term **project**
+# as the entity that owns the resources.
+export OS_PROJECT_ID=86bc6ac1721143f4919d221d39079696
+export OS_PROJECT_NAME="admin"
+export OS_USER_DOMAIN_NAME="Default"
+if [ -z "$OS_USER_DOMAIN_NAME" ]; then unset OS_USER_DOMAIN_NAME; fi
+export OS_PROJECT_DOMAIN_ID="default"
+if [ -z "$OS_PROJECT_DOMAIN_ID" ]; then unset OS_PROJECT_DOMAIN_ID; fi
+# unset v2.0 items in case set
+unset OS_TENANT_ID
+unset OS_TENANT_NAME
+# In addition to the owning entity (tenant), OpenStack stores the entity
+# performing the action as the **user**.
+export OS_USERNAME="admin"
+# With Keystone you pass the keystone password.
+echo "Please enter your OpenStack Password for project $OS_PROJECT_NAME as user $OS_USERNAME: "
+read -sr OS_PASSWORD_INPUT
+export OS_PASSWORD=$OS_PASSWORD_INPUT
+# If your configuration has multiple regions, we set that information here.
+# OS_REGION_NAME is optional and only valid in certain environments.
+export OS_REGION_NAME="microstack"
+# Don't leave a blank variable, unset it if it was empty
+if [ -z "$OS_REGION_NAME" ]; then unset OS_REGION_NAME; fi
+export OS_INTERFACE=public
+export OS_IDENTITY_API_VERSION=3
 ```
 
 ## Initialize Terraform + OpenStack
-In the `~/terraform/openstack` folder is necessary to create a main file. The content of this file match with the application credential fields discussed in the previous section. Create a `main.tf` file and put into them the next lines (replace the values with your current configuration).
+In the `~/terraform/openstack` folder is necessary to create a main file. The content of this file match with the application credential fields discussed in the previous section. Create a `main.tf` file and put into them the next code (replace the values with your MicroStack current configuration).
 ```terraform
 provider "openstack" {
   user_name                     = "admin"
-  auth_url                      = "http://10.20.20.1:5000/v3"
+  auth_url                      = "http://10.20.20.1:5000/v3/"
   region                        = "microstack"
-  user_id                       = "2ef25a15d1ae4d9b9f50e740da61ba6f"
-  application_credential_id     = "13d10c3fab064589b375a8ef5373c7c4"
-  application_credential_secret = "### SECRET ###"
-  tenant_id                     = "d29ad3cbb72c41be867c95561fb6224d"
+  user_id                       = "4dfe6f20436047159e21fc8ae0efbb9a"
+  application_credential_id     = "0c87aac399244f52800f2ffab484d3d4"
+  application_credential_secret = "sJbZXO0c3lxCvRwm8Udjq96vgUC0jATceyPQrA-1r_9K_Dtovgu4ueU-XZ4_aywCr8OGx2BPSK3kwwslwkIaNg"
+  tenant_id                     = "86bc6ac1721143f4919d221d39079696"
 }
 ```
 After the creation of the main file perform the next step.
@@ -86,16 +163,97 @@ In CLI you should see a message like `Terraform has been successfully initialize
 
 ## Define the Infrastructure
 In this point, you can now create the configuration files for your first compute instance. The below is from the file `instance.tf` in the `~/terraform/openstack` directory.
-> ARCHIVO DE INSTANCE.TF PARA LA CONFIGURACIÓN DE LA INFRAESTRUCTURA EN OPENSTACK
+```terraform
+data "openstack_images_image_v2" "debian-buster" {
+  name        = "debian-buster"
+  most_recent = true
+}
+
+resource "openstack_compute_flavor_v2" "m1-micro" {
+  name  = "m1.micro"
+  ram   = "512"
+  vcpus = "1"
+  disk  = "5"
+}
+
+
+resource "openstack_compute_keypair_v2" "symphonyx" {
+    name       = "symphonyx"
+}
+
+resource "openstack_compute_instance_v2" "debian-buster" {
+  name            = "debian-buster"
+  image_id        = data.openstack_images_image_v2.debian-buster.id
+  flavor_id       = openstack_compute_flavor_v2.m1-micro.id
+  key_pair        = openstack_compute_keypair_v2.symphonyx.name
+  security_groups = [
+    openstack_networking_secgroup_v2.buster.name
+  ]
+  user_data       = data.template_file.debian.template
+
+  metadata = {
+    prometheus = "true"
+    node_exporter = "true"
+  }
+
+  network {
+    name = "test"
+  }
+}
+
+resource "openstack_networking_floatingip_v2" "debian-buster-fip" {
+    pool = "external"
+}
+
+resource "openstack_compute_floatingip_associate_v2" "debian-buster-fip" {
+    floating_ip = openstack_networking_floatingip_v2.debian-buster-fip.address
+    instance_id = openstack_compute_instance_v2.debian-buster.id
+}
+
+resource "openstack_networking_secgroup_v2" "buster" {
+    name        = "buster"
+    description = "Buster Security Group"
+}
+
+resource "openstack_networking_secgroup_rule_v2" "node_exporter" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 9100
+  port_range_max    = 9100
+  remote_ip_prefix  = "0.0.0.0/0"
+  security_group_id = openstack_networking_secgroup_v2.buster.id
+}
+
+resource "openstack_networking_secgroup_rule_v2" "ssh" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 22
+  port_range_max    = 22
+  remote_ip_prefix  = "0.0.0.0/0"
+  security_group_id = openstack_networking_secgroup_v2.buster.id
+}
+
+resource "openstack_networking_secgroup_rule_v2" "icmp_v4" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "icmp"
+  remote_ip_prefix  = "0.0.0.0/0"
+  security_group_id = openstack_networking_secgroup_v2.buster.id
+}
+```
+
 To summarize the steps performed in this file, we:
 * Use a data source to match the Debian Buster Openstack image that we define earlier.
 * Define an OpenStack flavour, i.e., size of the instance (CPU, RAM and Disk).
+  * Flavor `m1.micro`: 1 vCPU, 512 MB of RAM, 5 GB of Disk and Debian as OS based on Debian Buster image.
 * Create a SSH key for managing the instance.
 * Create an OpenStack instance called `debian-buster` using the flavour, image and keypair previously defined. Also:
-  * Associate a security group (i.e. firewall rules).
-  * Use a `cloud-config` template to the instance. Note that OpenStack support `user_data`.
+  * Associate a security group (i.e. firewall rules). Allow 22 and 9100 mainly.
+  * Use a `cloud-config` template to the instance. Note that OpenStack support `user_data` in Terraform configuration.
   * Add metadata (i.e. tags) for `prometheus` and `node_exporter`.
-  * Associate the network _**test**_ which is predefined in MicroStack.
+  * Associate the network `test` which is predefined in MicroStack.
 * Create a floating IP and associate it with this instance.
   * The instance can be destroyed and recreated, but retain the same floating IP.
 * Create the security group and add rules for inbound SSH, ICMP (i.e. `ping` commands) and also allow the `node_exporter` port that is `TCP9100`.
@@ -103,7 +261,7 @@ To summarize the steps performed in this file, we:
 The `user_data` file is defined as shown.
 ```terraform
 data "template_file" "debian" {
-  template = "${file("${path.module}/files/debian.tpl")}"
+  template = "${file("$HOME/terraform/files/debian.tpl")}"
 }
 
 data "template_cloudinit_config" "debian" {
@@ -122,23 +280,35 @@ Last, the contents of the template file (in this case, located in `$HOME/terrafo
 #cloud-config
 packages:
  - prometheus-node-exporter
+password: debian
+chpasswd: { expire: False }
+ssh_pwauth: True
 ```
-Note that in `cloud-config` file we add some lines that define a SSH password to access the instance. In our case, in addition to the keypair, we add this password to facilitate experiments. Also, note the initial configuration for the `prometheus-node-exporter` package. It package is necessary for the monitoring with `prometheus` and `grafana`.
+Note that in `cloud-config` file we add some lines that define a SSH password (debian) to access the instance. In our case, in addition to the keypair, we add this password to facilitate experiments. Also, note the initial configuration for the `prometheus-node-exporter` package. It package is necessary for the monitoring with `prometheus` and `grafana`.
 
 >AÑADIR SECCIONES DE PROMETHEUS + GRAFANA COMO HIPERVÍNCULO
 
 ## Build the Infrastructure
-We can now apply the configuration and see if it builds an OpenStack instance. For this, only perform the next lines.
+We can now apply the configuration and see if it builds an OpenStack instance. For this, only execute the next lines in the `~/terraform/openstack` directory.
 ```bash
 terraform init
 terraform apply
 ```
-When finish, the CLI shown `Apply complete! Resources: 9 added, 0 changed, 0 destroyed`. For double check that Terraform is managing these resources, perform:
-```bash
-terraform state list
-```
-In CLI, you should see:
-```
+When finish, the CLI shown `Apply complete! Resources: 9 added, 0 changed, 0 destroyed` in some part of log. For double check that Terraform is managing these resources execute the next command. You will see similar messages in your CLI.
+```console
+foo@bar:~$ terraform state list
+data.openstack_images_image_v2.debian-buster
+data.template_cloudinit_config.debian
+data.template_file.debian
+openstack_compute_flavor_v2.m1-micro
+openstack_compute_floatingip_associate_v2.debian-buster-fip
+openstack_compute_instance_v2.debian-buster
+openstack_compute_keypair_v2.symphonyx
+openstack_networking_floatingip_v2.debian-buster-fip
+openstack_networking_secgroup_rule_v2.icmp_v4
+openstack_networking_secgroup_rule_v2.node_exporter
+openstack_networking_secgroup_rule_v2.ssh
+openstack_networking_secgroup_v2.buster
 ```
 Moreover, we can see if the instance was created in the OpenStack UI.
 > IMAGEN CON LA INSTANCIA CREADA EN OPENSTACK
