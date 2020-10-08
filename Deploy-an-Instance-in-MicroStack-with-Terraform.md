@@ -25,6 +25,8 @@ mkdir openstack
 ```
 These folders may be used for provide OpenStack to terraform.
 
+_**Reference:**_ _https://www.techrepublic.com/article/how-to-install-terraform-on-ubuntu-server/_
+
 ## Adding Additional Images to OpenStack
 By default, MicroStack only includes the CirrOS image. While it is useful for testing that OpenStack can provision resources, it does not provide the ability to install packages. Many Linux distributions create OpenStack-ready images, a list of which can be found in: https://docs.openstack.org/image-guide/obtain-images.html.
 
@@ -335,3 +337,5 @@ debian@debian-buster:~$ ps aux | grep -i prometh
 prometh+   408  0.0  2.0 335540 10364 ?        Ssl  21:10   0:00 /usr/bin/prometheus-node-exporter
 debian     856  0.0  0.1   6148   884 pts/0    S+   21:10   0:00 grep -i prometh
 ```
+
+_**Reference:**_ _https://yetiops.net/posts/prometheus-service-discovery-openstack/_
