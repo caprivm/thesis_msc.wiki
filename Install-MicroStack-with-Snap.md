@@ -44,7 +44,8 @@ username: admin
 password: keystone
 ```
 If everything goes fine, you should see the next page. You can now start playing with your OpenStack installation (i.e. create additional users, launch instances, etc.).
-> IMAGEN DE LA WEB UI INICIAL UNA VEZ SE INICIA SESIÓN
+
+![Login UI](https://github.com/caprivm/thesis_msc/blob/master/docs/images/oepnstackUI_login_interface.PNG)
 
 ### Interact with CLI
 You can also interact with your OpenStack cloud via the CLI by using the `microstack.openstack` command. The syntax is identical to the client delivered by the [python-openstackclient](https://docs.openstack.org/python-openstackclient/latest/cli/command-list.html) package. For example, to list available OpenStack images run:
