@@ -9,10 +9,27 @@ MicroStack is a full OpenStack in a single snap package. OpenStack is a collecti
 _**Reference:**_ _https://ieeexplore.ieee.org/document/9173665_
 
 The official OpenStack map gives you an view of the landscape to see where those services fit and how they can work together.
-![OpenStack_landscape](https://www.openstack.org/assets/openstack-map/openstack-map-v20190601.svg)
+
+![OpenStack_landscape](https://github.com/caprivm/thesis_msc/blob/master/docs/images/openstack-map-v20190601.svg)
 
 ## Hardware Requirements
-To get a single-node OpenStack cloud up and running with MicroStack, the minimum hardware requirements are:
+To get a single-node OpenStack cloud up and running with MicroStack, the minimum hardware and operative system requirements are:
 * 4 vCPU
 * 8 GB of RAM
 * 50 GB of Disk Space
+* At time of writing, MicroStack has been assured to run bug-free in Ubuntu 20.04 LTS.
+
+## Install MicroStack
+Install MicroStack from Edge channel and developer mode. This install mode is recommended for testing all OpenStack functionalities. This installation is not recommended for production. The steps for installation are:
+
+```bash
+sudo apt update && sudo apt upgrade
+sudo apt install snapd
+sudo snap install microstack --devmode --edge
+sudo microstack.init --auto
+```
+When the installation process has finished you should see the following message on the terminal:
+```bash
+microstack (beta) stein from Canonical✓ installed
+```
+At the time of writing, the installed version of OpenStack was Stein. However, being a Snap, MicroStack is published in channels which are made up of a track and an expected level of stability. With `sudo snap info microstack` command you can see which versions are currently available.
