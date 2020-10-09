@@ -101,4 +101,4 @@ When finish this procedure, wait for data to load on Prometheus and update the d
 
 **Note:** It's important to say that you don't need to perform any configuration on Grafana node exporter dashboard. All needed configuration is upload by default in the JSON template.
 
-_**Reference:**_ _https://yetiops.net/posts/prometheus-service-discovery-openstack/
+_**Reference:**_ _https://yetiops.net/posts/prometheus-service-discovery-openstack/_
