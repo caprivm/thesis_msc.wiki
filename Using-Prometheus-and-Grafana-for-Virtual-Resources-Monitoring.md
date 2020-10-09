@@ -72,6 +72,8 @@ So click on show more for OpenStack details. You should see some like this. In t
 
 ![Service Discovery OpenStack](https://github.com/caprivm/thesis_msc/blob/master/docs/images/prometheus_service_discovery_openstack.PNG)
 
+_**Reference:**_ _https://prometheus.io/docs/prometheus/latest/installation/_
+
 ## Install Grafana using Docker
 Grafana don't need some special configuration. You can execute `docker pull` and `docker run` without any additional details.
 ```bash
@@ -82,5 +84,21 @@ Wait the container pulling. After that, run the container.
 capri@caprivm:~$ sudo docker run -d --name=grafana -p 3000:3000 grafana/grafana
 3e0fa3a4e318
 ```
+
+_**Reference:**_ _https://hub.docker.com/r/grafana/grafana/_
+
 When the docker runs you can access the Grafana UI in http://localhost:3000. Once accessed, you see a login interface whose user/password is `admin/admin`. Next, you must change the default password for something most secure. When you do this, you must see the next interface in screen.
- 
+
+![First Screen Grafana](https://github.com/caprivm/thesis_msc/blob/master/docs/images/grafana_first_screen.PNG)
+
+Next, consider import [this dashboard](https://grafana.com/grafana/dashboards/1860) to Grafana. For this, download JSON file of dashboard template and import on Grafana. When you download the JSON, go to the import option and click on upload JSON file. 
+
+![Import Dashboard](https://github.com/caprivm/thesis_msc/blob/master/docs/images/grafana_import_dashboard.png)
+
+When finish this procedure, wait for data to load on Prometheus and update the dashboard. By default this dashboard is update each minute in Grafana. Some example of dashboard can be seen in the next figure.
+
+![Dashboard Node Exporter](https://github.com/caprivm/thesis_msc/blob/master/docs/images/grafana_node_exporter_dashboard.png)
+
+**Note:** It's important to say that you don't need to perform any configuration on Grafana node exporter dashboard. All needed configuration is upload by default in the JSON template.
+
+_**Reference:**_ _https://yetiops.net/posts/prometheus-service-discovery-openstack/#create-application-credentials_
