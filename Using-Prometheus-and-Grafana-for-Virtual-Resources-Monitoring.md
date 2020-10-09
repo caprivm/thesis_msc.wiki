@@ -30,7 +30,7 @@ All prometheus services are available as Docker images on [Docker Hub](https://h
 ```bash
 sudo docker pull prom/prometheus
 ```
-Before run the Docker image, you must configure a `prometheus.yml` file in `/etc/prometheus/` directory (if the directory does not exist, run `mkdir -p /etc/prometheus`). This file is useful to get metrics in Debian Buster instance. Remember that this instance publish virtual resource performance using `prometheus-node-exporter` endpoint (in `TCP9100` port). Now, we need to configure Prometheus for get this metrics through this endpoint. The `prometheus.yml` file has this configuration:
+Wait the container pulling. Before run the Docker image, you must configure a `prometheus.yml` file in `/etc/prometheus/` directory (if the directory does not exist, run `mkdir -p /etc/prometheus`). This file is useful to get metrics in Debian Buster instance. Remember that this instance publish virtual resource performance using `prometheus-node-exporter` endpoint (in `TCP9100` port). Now, we need to configure Prometheus for get this metrics through this endpoint. The `prometheus.yml` file has this configuration:
 ```yaml
 global:
   scrape_interval:     15s
@@ -64,7 +64,23 @@ Now, you can run Prometheus docker using the next command. In CLI must be appear
 capri@caprivm:~$ sudo docker run -d --name=prometheus -p 9090:9090 -v /etc/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml prom/prometheus
 3d099c92648d
 ```
-Next, you can interact with the Prometheus UI in http://localhost:9090/graph. In this interface go to `Status -> Service Discovery` like show the next figure.
+Wait a couple of minutes for the cotainer to start. You can run `sudo docker ps -a` to see the container status. Next, you can interact with the Prometheus UI in http://localhost:9090/graph. In this interface go to `Status -> Service Discovery` like show the next figure.
 
+![Service Discovery](https://github.com/caprivm/thesis_msc/blob/master/docs/images/prometheus_service_discovery.png)
 
+So click on show more for OpenStack details. You should see some like this. In this part Prometheus is collecting virtual resource metrics from instance. For visualization, we use Grafana. See the next section.
+
+![Service Discovery OpenStack](https://github.com/caprivm/thesis_msc/blob/master/docs/images/prometheus_service_discovery_openstack.PNG)
+
+## Install Grafana using Docker
+Grafana don't need some special configuration. You can execute `docker pull` and `docker run` without any additional details.
+```bash
+sudo docker pull grafana/grafana
+```
+Wait the container pulling. After that, run the container.
+```console
+capri@caprivm:~$ sudo docker run -d --name=grafana -p 3000:3000 grafana/grafana
+3e0fa3a4e318
+```
+When the docker runs you can access the Grafana UI in http://localhost:3000. Once accessed, you see a login interface whose user/password is `admin/admin`. Next, you must change the default password for something most secure. When you do this, you must see the next interface in screen.
  
