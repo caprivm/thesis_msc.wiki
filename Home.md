@@ -1,4 +1,4 @@
-# Practical Implementation of Components
+## Implementation of Software Tools
 The purpose of this Wiki is to include all the important information about the installation and deploy of software tools for the development of the thesis. Here, you will find all the documentation generated through differente installation and deploy tests of the tools.
 
 ### Table of Contents
