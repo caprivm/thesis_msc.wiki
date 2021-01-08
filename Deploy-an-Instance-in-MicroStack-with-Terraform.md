@@ -260,7 +260,7 @@ To summarize the steps performed in this file, we:
   * The instance can be destroyed and recreated, but retain the same floating IP.
 * Create the security group and add rules for inbound SSH, ICMP (i.e. `ping` commands) and also allow the `node_exporter` port that is `TCP9100`.
 
-The `user_data` file is defined as shown.
+You need to create an `user_data.tf` file in a new folder named `~/terraform/files/`. You can create it with `mkdir ~/terraform/files/` if before the `terraform` folder was created. The `user_data.tf` file is defined as shown. 
 ```terraform
 data "template_file" "debian" {
   template = "${file("$HOME/terraform/files/debian.tpl")}"
