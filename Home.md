@@ -4,16 +4,16 @@ The purpose of this Wiki is to include all the important information about the i
 ### Table of Content
 1. **OpenStack**
 
-   1.1. **[Install OpenStack with Snap MicroStack](terraform/Deploy-an-Instance-in-MicroStack-with-Terraform.md)**
+   1.1. **[Install OpenStack with Snap MicroStack](terraform/Deploy-an-Instance-in-MicroStack-with-Terraform)**
 
 2. **Monitoring** 
   
-   2.1. **[Using Prometheus and Grafana for Virtual Resources Monitoring](monitoring/Using-Prometheus-and-Grafana-for-Virtual-Resources-Monitoring.md)**
+   2.1. **[Using Prometheus and Grafana for Virtual Resources Monitoring](monitoring/Using-Prometheus-and-Grafana-for-Virtual-Resources-Monitoring)**
 
 3. **HTM**
   
-   3.1. **[Install HTM](htm/Install-HTM.md)**
+   3.1. **[Install HTM](htm/Install-HTM)**
 
 4. **Terraform and autoscaling**
   
-   4.1. **[Deploy an Instance in MicroStack with Terraform](terraform/Deploy-an-Instance-in-MicroStack-with-Terraform.md)**
+   4.1. **[Deploy an Instance in MicroStack with Terraform](terraform/Deploy-an-Instance-in-MicroStack-with-Terraform)**
