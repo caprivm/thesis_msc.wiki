@@ -1,5 +1,6 @@
 # Introduction
-> QUÉ ES TERRAFORM
+Terraform is an open-source infrastructure as code software tool that provides a consistent CLI workflow to manage hundreds of cloud services. Terraform codifies cloud APIs into declarative configuration files. A complete and wide definition can be found in the [official page](https://www.terraform.io/).
+
 ## Install Terraform
 This procedure summarizes the Terraform installation. Go to [this link](https://www.terraform.io/downloads.html) and download the `.zip` file for your operating system (OS). In our case, the OS is Ubuntu 20.04 LTS. Next, unzip the file and copy the Terraform file in `bin` files. The steps (in our case) are next.
 

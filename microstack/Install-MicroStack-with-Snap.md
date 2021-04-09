@@ -17,7 +17,11 @@ _**Reference:**_ _https://www.openstack.org/software/_
 
 The contents of this page are:
 
-[[_TOC_]]
+- [Introduction](#introduction)
+  * [Hardware Requirements](#hardware-requirements)
+  * [Install MicroStack](#install-microstack)
+    + [Interact with OpenStack](#interact-with-openstack)
+    + [Interact with CLI](#interact-with-cli)
 
 ## Hardware Requirements
 To get a single-node OpenStack cloud up and running with MicroStack, the minimum hardware and operative system requirements are:

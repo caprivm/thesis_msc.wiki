@@ -9,7 +9,9 @@ This section is intended to show how OpenStack functionality can be tested by de
 
 Previously, the VM where the test is done must have MicroStack installed like show the section [Install MicroStack with Snap](microstack/Install-MicroStack-with-Snap). The content of this page are:
 
-[[_TOC_]]
+- [Upload an Image Base to Openstack](#upload-an-image-base-to-openstack)
+- [Another Requeriments](#another-requeriments)
+- [Create the Instance](#create-the-instance)
 
 ## Upload an Image Base to Openstack
 Please consider that the exercise you want to carry out is to load an Ubuntu 18.04 LTS image and create an instance from this image. First, download the image in .QCOW2 format. At time of writing, the link to download this image is `https://cloud-images.ubuntu.com/bionic/current/bionic-server-cloudimg-amd64.img`.
