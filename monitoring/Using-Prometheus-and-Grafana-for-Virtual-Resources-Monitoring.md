@@ -1,11 +1,25 @@
 # Introduction
 ## Quick Introduction to Prometheus
-> INTRODUCCIÓN A PROMETHEUS
+Prometheus is an open-source systems monitoring and alerting toolkit originally built at SoundCloud. Since its inception in 2012, many companies and organizations have adopted Prometheus, and the project has a very active developer and user community. It is now a standalone open source project and maintained independently of any company. To emphasize this, and to clarify the project's governance structure, Prometheus joined the Cloud Native Computing Foundation in 2016 as the second hosted project, after Kubernetes.
+
+#### Features
+Prometheus's main features are:
+
+* A multi-dimensional data model with time series data identified by metric name and key/value pairs
+* PromQL, a flexible query language to leverage this dimensionality
+* No reliance on distributed storage; single server nodes are autonomous
+* Time series collection happens via a pull model over HTTP
+* Pushing time series is supported via an intermediary gateway
+* Targets are discovered via service discovery or static configuration
+* Multiple modes of graphing and dashboarding support
+
+For more depth information, please see the [official documentation of Prometheus](https://prometheus.io/docs/introduction/overview/).
+
 ## Quick Introduction to Grafana
-> INTRODUCCIÓN A GRAFANA
+Grafana is open source visualization and analytics software. It allows you to query, visualize, alert on, and explore your metrics no matter where they are stored. In plain English, it provides you with tools to turn your time-series database (TSDB) data into beautiful graphs and visualizations. For more depth information about Grafana, please see the [official documentation](https://grafana.com/docs/grafana/latest/getting-started/).
 
 ## Install Docker
-In this section is important considerate that the OS used for deploy the orc8r is **Ubuntu 20.04 LTS** or later. The reason is that the key for add repository consider this OS in the `add-apt-repositorycommand`. Change this line according to your OS.
+In this section is important considerate that the OS used for deploy Docker is **Ubuntu 20.04 LTS** or later. The reason is that the key for add repository consider this OS in the `add-apt-repository` command. Change this line according to your OS.
 ```bash
 # Install Docker essentials.
 sudo apt-get remove docker docker-engine docker.io containerd runc
@@ -17,11 +31,11 @@ sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubun
 sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io
 ```
-
 Verify that Docker Engine is installed correctly by running the `hello-world` image.
 ```bash
 sudo docker run hello-world
 ```
+Next, execute `sudo docker ps -a`. You must to see the container `hello-world` in the list.
 
 _**Reference:**_ _https://docs.docker.com/engine/install/ubuntu/_
 
@@ -30,7 +44,7 @@ All prometheus services are available as Docker images on [Docker Hub](https://h
 ```bash
 sudo docker pull prom/prometheus
 ```
-Wait the container pulling. Before run the Docker image, you must configure a `prometheus.yml` file in `/etc/prometheus/` directory (if the directory does not exist, run `mkdir -p /etc/prometheus`). This file is useful to get metrics in Debian Buster instance. Remember that this instance publish virtual resource performance using `prometheus-node-exporter` endpoint (in `TCP9100` port). Now, we need to configure Prometheus for get this metrics through this endpoint. The `prometheus.yml` file has this configuration:
+Wait the container pulling. Before run the Docker image, you must configure a `prometheus.yml` file in `/etc/prometheus/` directory (if the directory does not exist, run `mkdir -p /etc/prometheus/`). This file is useful to get metrics in Debian Buster instance. Remember that this instance publish virtual resource performance using `prometheus-node-exporter` endpoint (in `TCP9100` port). Now, we need to configure Prometheus for get this metrics through this endpoint. The `prometheus.yml` file has this configuration:
 ```yaml
 global:
   scrape_interval:     15s
@@ -41,11 +55,11 @@ scrape_configs:
     openstack_sd_configs:
       - role: 'instance'
         region: 'microstack'
-        identity_endpoint: 'http://10.20.20.1:5000/v3/'
-        domain_name: 'default'
-        userid: '4dfe6f20436047159e21fc8ae0efbb9a'
-        application_credential_id: '0c87aac399244f52800f2ffab484d3d4'
-        application_credential_secret: 'sJbZXO0c3lxCvRwm8Udjq96vgUC0jATceyPQrA-1r_9K_Dtovgu4ueU-XZ4_aywCr8OGx2BPSK3kwwslwkIaNg'
+        identity_endpoint: 'http://localhost:5000/v3/' # If localhost connections does not work, use VM IP.
+        username: '<username>'  # For instance, <username> = admin
+        domain_id: 'default'
+        project_name: 'Default'
+        password: '<password>'  # For instance, <password> = OAEHxLgCBz7Wz4usvolAAt61TrDUz6zz
     relabel_configs:
       - source_labels: [__meta_openstack_public_ip]
         target_label: __address__
@@ -60,9 +74,9 @@ scrape_configs:
         regex: __meta_openstack_(.+)
 ```
 Now, you can run Prometheus docker using the next command. In CLI must be appear the container ID assigned to Prometheus docker.
-```console
-capri@caprivm:~$ sudo docker run -d --name=prometheus -p 9090:9090 -v /etc/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml prom/prometheus
-3d099c92648d
+```bash
+sudo docker run -d --name=prometheus -p 9090:9090 -v /etc/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml prom/prometheus
+# 3d099c92648d
 ```
 Wait a couple of minutes for the cotainer to start. You can run `sudo docker ps -a` to see the container status. Next, you can interact with the Prometheus UI in http://localhost:9090/graph. In this interface go to `Status -> Service Discovery` like show the next figure.
 
@@ -80,9 +94,9 @@ Grafana don't need some special configuration. You can execute `docker pull` and
 sudo docker pull grafana/grafana
 ```
 Wait the container pulling. After that, run the container.
-```console
-capri@caprivm:~$ sudo docker run -d --name=grafana -p 3000:3000 grafana/grafana
-3e0fa3a4e318
+```bash
+sudo docker run -d --name=grafana -p 3000:3000 grafana/grafana
+# 3e0fa3a4e318
 ```
 
 _**Reference:**_ _https://hub.docker.com/r/grafana/grafana/_
@@ -91,7 +105,7 @@ When the docker runs you can access the Grafana UI in http://localhost:3000. Onc
 
 ![First Screen Grafana](https://github.com/caprivm/thesis_msc/blob/master/docs/images/grafana_first_screen.PNG)
 
-Next, consider import [this dashboard](https://grafana.com/grafana/dashboards/1860) to Grafana. For this, download JSON file of dashboard template and import on Grafana. When you download the JSON, go to the import option and click on upload JSON file. 
+Next, consider import [this dashboard](https://grafana.com/grafana/dashboards/1860) to Grafana. For this, download JSON file of dashboard template and import on Grafana. If the link is broke, use my repository for downloading the JSON file. You can find the file in [docs folder](https://github.com/caprivm/thesis_msc/blob/master/docs/Node%20Exporter%20Full.json). When you download the JSON, go to the import option and click on upload JSON file. 
 
 ![Import Dashboard](https://github.com/caprivm/thesis_msc/blob/master/docs/images/grafana_import_dashboard.png)
 

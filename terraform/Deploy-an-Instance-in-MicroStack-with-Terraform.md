@@ -4,19 +4,19 @@ Terraform is an open-source infrastructure as code software tool that provides a
 ## Install Terraform
 This procedure summarizes the Terraform installation. Go to [this link](https://www.terraform.io/downloads.html) and download the `.zip` file for your operating system (OS). In our case, the OS is Ubuntu 20.04 LTS. Next, unzip the file and copy the Terraform file in `bin` files. The steps (in our case) are next.
 
-```shell
+```bash
 sudo apt update && sudo apt upgrade
 sudo apt install -y zip
 # At time of writing, Terraform latest stable version is 0.13.4
-cd && wget https://releases.hashicorp.com/terraform/0.13.4/terraform_0.13.4_linux_amd64.zip
+cd && wget https://releases.hashicorp.com/terraform/0.14.10/terraform_0.14.10_linux_amd64.zip
 unzip terraform*.zip
 sudo rm terraform*.zip
 sudo mv terraform /usr/local/bin/
 ```
 Next, for validating the installation. In CLI you should see Terraform version printed out.
-```console
-capri@caprivm:~$ terraform version
-Terraform v0.13.4
+```bash
+terraform version
+# Terraform v0.14.10
 ```
 
 Now, before initialize Terraform, create the the next folders.
@@ -31,7 +31,7 @@ _**Reference:**_ _https://www.techrepublic.com/article/how-to-install-terraform-
 ## Adding Additional Images to OpenStack
 By default, MicroStack only includes the CirrOS image. While it is useful for testing that OpenStack can provision resources, it does not provide the ability to install packages. Many Linux distributions create OpenStack-ready images, a list of which can be found in: https://docs.openstack.org/image-guide/obtain-images.html.
 
-For this experiment, we use a Debian Buster image. The next steps shows how to download the OpenStack compatible image and add to the cloud platform.
+For this experiment, we use a [Debian Buster image](https://cdimage.debian.org/cdimage/openstack/current/debian-10.6.0-openstack-amd64.qcow2). The next steps shows how to download the OpenStack compatible image and add to the cloud platform.
 ```bash
 # (i) Download the image
 wget https://cdimage.debian.org/cdimage/openstack/current/debian-10.6.0-openstack-amd64.qcow2
@@ -39,71 +39,25 @@ wget https://cdimage.debian.org/cdimage/openstack/current/debian-10.6.0-openstac
 openstack image create --container-format bare --disk-format qcow2 --file debian-9-openstack-amd64.qcow2 debian-buster
 ```
 Next, verify that the image is defined. Assume that you have `alias openstack="microstack.openstack"` configured.
-```console
-capri@caprivm:~$ openstack image list
-+--------------------------------------+---------------+--------+
-| ID                                   | Name          | Status |
-+--------------------------------------+---------------+--------+
-| cf5aa2d9-1ed6-4292-975c-ff0d7ae121ec | cirros        | active |
-| b4e47934-c000-467c-bced-bb7f17d31373 | debian-buster | active |
-+--------------------------------------+---------------+--------+
+```bash
+openstack image list
+# +--------------------------------------+---------------+--------+
+# | ID                                   | Name          | Status |
+# +--------------------------------------+---------------+--------+
+# | cf5aa2d9-1ed6-4292-975c-ff0d7ae121ec | cirros        | active |
+# | b4e47934-c000-467c-bced-bb7f17d31373 | debian-buster | active |
+# +--------------------------------------+---------------+--------+
 ```
 The advantage of this image (and many others) is that it allow the use of `cloud-init` file, allowing you to specify first-time boot configuration, package installation and remote access credentials like SSH passwords.
 
-## Configure the Application Credential for Terraform
-To generate an application credential we use the user interface (UI). In UI go to the application credential tab in the Identity page and click there. In screen you must be show the next form.
+## Configure the Integration between OpenStack and Terraform
+There are two possible ways to integrate Terraform with OpenStack. Both are based on Terraform's access to the OpenStack API, therefore, an **Application Credential** or a direct **Log In** can be used. In this case, I consider the second option that is insecure, but, for practical purposes, it is a good option to show the integration between Terraform and OpenStack. Please see [this link](https://yetiops.net/posts/prometheus-service-discovery-openstack/) to get more detail about Application Credential integration. Also, [this section]() shows how to create an application credential on OpenStack.
 
-![application_credential_form](https://github.com/caprivm/thesis_msc/blob/master/docs/images/oepnstackUI_application_credentials_form.PNG)
+First, consider download the RC file of your OpenStack. For this, go to UI and in your user option, download the RC file. See the next figure:
 
-You can assign an application credential role. In this case, for Terraform we choose the `admin` role. Please consider several additional definition for Terraform configuration:
-* **application_credential_secret:** As shown in the last image, a secret will be generated for you if you don't provide your own secret. Once application credential is created, the secret will be revealed once. Remember that if you lose the secret, you will have to generate a new application credential. In our case, the application credential secret is:  `application_credential_secret: "sJbZXO0c3lxCvRwm8Udjq96vgUC0jATceyPQrA-1r_9K_Dtovgu4ueU-XZ4_aywCr8OGx2BPSK3kwwslwkIaNg"`
-* **application_credential_id:** When you create an application credential, OpenStack assign an ID that can be shown in the UI or typing `openstack application credential list` in CLI. The result is shown below. In this example, the ID corresponds to `terraform_prov`.
-```console
-capri@caprivm:~$ openstack application credential list
-+----------------------------------+----------------+----------------------------------+
-| ID                               | Name           | Project ID                       |
-+----------------------------------+----------------+----------------------------------+
-| 880a9c2fa37d4164b36da41bec63b1da | prometheus_sd  | 86bc6ac1721143f4919d221d39079696 |
-| 0c87aac399244f52800f2ffab484d3d4 | terraform_prov | 86bc6ac1721143f4919d221d39079696 |
-+----------------------------------+----------------+----------------------------------+
-```
-* **user_name:** By default, in MicroStack installation the username is `admin`. If you created another user, be sure which user you are going to use in Terraform configuration.
-* **user_id:** In the same way that application credential ID, OpenStack assign an ID for each user in platform. You can consult both `user_name` and `user_id` in the UI or typing `openstack user list` in CLI. The result is shown below.
-```console
-capri@caprivm:~$ openstack user list
-+----------------------------------+-----------+
-| ID                               | Name      |
-+----------------------------------+-----------+
-| 4dfe6f20436047159e21fc8ae0efbb9a | admin     |
-| 7b796b466a584806b935a5e7f9ca55c7 | placement |
-| f2074b6245024a818031490e63498b5a | nova      |
-| e46d986420c34955947ddd1269a795c6 | neutron   |
-| 9bf81ea77a904742a4fd11f0a6b0f5ed | glance    |
-| 685d6e3dd7684dd39c4c3b7cde495f12 | cinder    |
-+----------------------------------+-----------+
-```
-* **tenant_id:** You can consult the tenant ID in the _OpenRC_ file that OpenStack provides or typing `openstack project list` in CLI. In the _OpenRC_ file the tenant ID is the same project ID. The result is shown below. In this case, the tenant ID that corresponds to `admin` user is if interest to us.
-```console
-capri@caprivm:~$ openstack project list
-+----------------------------------+---------+
-| ID                               | Name    |
-+----------------------------------+---------+
-| 08d668ff3bd74909a69e0d2246ac831e | service |
-| 86bc6ac1721143f4919d221d39079696 | admin   |
-+----------------------------------+---------+
-```
-* **region:** By default in MicroStack installation the region is `microstack`. You can consult it typing `openstack region list` or in the _OpenRC_ file. The result is shown below.
-```console
-capri@caprivm:~$ openstack region list
-+------------+---------------+-------------+
-| Region     | Parent Region | Description |
-+------------+---------------+-------------+
-| microstack | None          |             |
-+------------+---------------+-------------+
-```
-* **auth_url:** The identity service in Keystone OpenStack, provide an endpoint for authentication and authorization. This endpoint can be consulted in _OpenRC_ file. By default in MicroStack installation (_Stein_ version) is `http://localhost:5000/v3/`. In our _OpenRC_ file is: `auth_url: "http://10.20.20.1:5000/v3/"`
+![RC File Downloading](uploads/RC_file.png)
 
-An example for our _OpenRC_ file is:
+When you open this file, an structure as the next is shown:
 ```bash
 #!/usr/bin/env bash
 # To use an OpenStack cloud you need to authenticate against the Identity
@@ -117,11 +71,11 @@ An example for our _OpenRC_ file is:
 # OpenStack API is version 3. For example, your cloud provider may implement
 # Image API v1.1, Block Storage API v2, and Compute API v2.0. OS_AUTH_URL is
 # only for the Identity API served through keystone.
-export OS_AUTH_URL=http://10.20.20.1:5000/v3/
+export OS_AUTH_URL=http://localhost:5000/v3/
 # With the addition of Keystone we have standardized on the term **project**
 # as the entity that owns the resources.
-export OS_PROJECT_ID=86bc6ac1721143f4919d221d39079696
-export OS_PROJECT_NAME="admin"
+export OS_PROJECT_ID=7625993ecf6d4b759984126f50d5ce4a
+export OS_PROJECT_NAME="default"
 export OS_USER_DOMAIN_NAME="Default"
 if [ -z "$OS_USER_DOMAIN_NAME" ]; then unset OS_USER_DOMAIN_NAME; fi
 export OS_PROJECT_DOMAIN_ID="default"
@@ -131,11 +85,8 @@ unset OS_TENANT_ID
 unset OS_TENANT_NAME
 # In addition to the owning entity (tenant), OpenStack stores the entity
 # performing the action as the **user**.
-export OS_USERNAME="admin"
-# With Keystone you pass the keystone password.
-echo "Please enter your OpenStack Password for project $OS_PROJECT_NAME as user $OS_USERNAME: "
-read -sr OS_PASSWORD_INPUT
-export OS_PASSWORD=$OS_PASSWORD_INPUT
+export OS_USERNAME="j.caviedes"
+export OS_PASSWORD=password1234
 # If your configuration has multiple regions, we set that information here.
 # OS_REGION_NAME is optional and only valid in certain environments.
 export OS_REGION_NAME="microstack"
@@ -144,6 +95,53 @@ if [ -z "$OS_REGION_NAME" ]; then unset OS_REGION_NAME; fi
 export OS_INTERFACE=public
 export OS_IDENTITY_API_VERSION=3
 ```
+Please change the `OS_PASSWORD` and directly use the variable instead of entering it via the CLI. You can execute the RC file for export the variables using `sh <file_RC>.sh`. However, I prefer to suggest you put the variables in `/etc/environment`and `~/.bashrc` files. All comments are unnecessary for this case. See the mext examples for both files.
+
+**/etc/environment**
+```bash
+# Add to the end of file (/etc/environmet), the next OpenStack Credentials
+OS_AUTH_URL=http://localhost:5000/v3/
+OS_PROJECT_ID=7625993ecf6d4b759984126f50d5ce4a
+OS_PROJECT_NAME="default"
+OS_USER_DOMAIN_NAME="Default"
+OS_PROJECT_DOMAIN_ID="default"
+OS_USERNAME="j.caviedes"
+OS_PASSWORD=password1234
+OS_REGION_NAME="microstack"
+OS_INTERFACE=public
+OS_IDENTITY_API_VERSION=3
+```
+
+**~/.bashrc**
+```bash
+# Add to the end of file (~/.bashrc), the next OpenStack Credentials
+export OS_AUTH_URL=http://localhost:5000/v3/
+export OS_PROJECT_ID=7625993ecf6d4b759984126f50d5ce4a
+export OS_PROJECT_NAME="default"
+export OS_USER_DOMAIN_NAME="Default"
+export OS_PROJECT_DOMAIN_ID="default"
+export OS_USERNAME="j.caviedes"
+export OS_PASSWORD=password1234
+export OS_REGION_NAME="microstack"
+export OS_INTERFACE=public
+export OS_IDENTITY_API_VERSION=3
+```
+
+Next, execute:
+```bash
+source ~/.bashrc
+```
+
+If any of the variables are wrongly assigned, please consider the following commands to fix them.
+* To get OS_AUTH_URL: `openstack endpoint list` and look for `keystone` service.
+* To get OS_PROJECT_ID and OS_PROJECT_NAME: `openstack project list` and look for your project,. For example, `admin` or `default`.
+* To get OS_USER_DOMAIN_NAME: `openstack domain list` and look for Name column.
+* To get OS_PROJECT_DOMAIN_ID: `openstack domain list` and look for ID column.
+* To get OS_USERNAME: `openstack user list` and look for Name column.
+* To get OS_PASSWORD: If you use MicroStack, please use `sudo snap get microstack config.credentials.keystone-password` and get the `admin` password.
+* To get OS_REGION_NAME: `openstack region list`.
+* To get OS_INTERFACE: In most cases, by default interface is `public`.
+* To get OS_IDENTITY_API_VERSION:  In most cases, by default identity API version is `3`.
 
 ## Initialize Terraform + OpenStack
 In the `~/terraform/openstack` folder is necessary to create a main file. The content of this file match with the application credential fields discussed in the previous section. Create a `main.tf` file and put into them the next code (replace the values with your MicroStack current configuration).
@@ -298,7 +296,7 @@ terraform init
 terraform apply
 ```
 When finish, the CLI shown `Apply complete! Resources: 9 added, 0 changed, 0 destroyed` in some part of log. For double check that Terraform is managing these resources execute the next command. You will see similar messages in your CLI.
-```console
+```bash
 capri@caprivm:~$ terraform state list
 data.openstack_images_image_v2.debian-buster
 data.template_cloudinit_config.debian
@@ -318,7 +316,7 @@ Moreover, we can see if the instance was created in the OpenStack UI. For this, 
 ![Instance Created](https://github.com/caprivm/thesis_msc/blob/master/docs/images/oepnstackUI_instance_created_evidence.PNG)
 
 Now, let's access via SSH to the instance using the password provided in the `cloud-config` file. Use the floating IP configured in OpenStack. In Our case `10.20.20.167`. Be sure that the instance is on.
-```console
+```bash
 capri@caprivm:~$ ssh debian@10.20.20.167
 debian@10.20.20.167's password:
 Linux debian-buster 4.19.0-11-cloud-amd64 #1 SMP Debian 4.19.146-1 (2020-09-17) x86_64
@@ -333,7 +331,7 @@ Last login: Thu Oct  8 00:21:03 2020 from 10.20.20.1
 debian@debian-buster:~$
 ```
 Finally, run the next command to see if the `prometheus-node-exporter` package is running into instance.
-```console
+```bash
 debian@debian-buster:~$ ps aux | grep -i prometh
 prometh+   408  0.0  2.0 335540 10364 ?        Ssl  21:10   0:00 /usr/bin/prometheus-node-exporter
 debian     856  0.0  0.1   6148   884 pts/0    S+   21:10   0:00 grep -i prometh

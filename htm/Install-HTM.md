@@ -1,20 +1,23 @@
 # Introduction
-> QUÉ ES EL HTM
+Hierarchical Temporal Memory (HTM) is a biologically-constrained theory of intelligence. HTM is not a Deep Learning or Machine Learning technology. It is a machine intelligence framework strictly based on neuroscience and the physiology and interaction of pyramidal neurons in the neocortex of the mammalian brain. If you’re interested in learning more about HTM, visit our educational series [HTM School](https://numenta.org/htm-school/) or browse through the topics on [HTM Forum](https://discourse.numenta.org/categories). You can also find a collection of research papers at https://numenta.com/papers and a living book authored by Numenta researchers and engineers that documents HTM called [Biological and Machine Intelligence (BAMI)](https://numenta.com/resources/biological-and-machine-intelligence/).
 
 ## Prerequisites
 The repository is installed and compiled in a **Ubuntu 20.04 LTS** operative system. The minimum hardware requirements for free-bug compilation are:
-* 2 vCPU
-* 8 GB of RAM
-* 50 GB of Disk
-* 1 NIC (in our case, it's a Bridge Adapter from Virtualbox VM)
+
+| Feature       | Value             |
+|---------------|-------------------|
+| CPU           | 2                 |
+| RAM           | 8 GiB             |
+| Disk          | 50 GB             |
+| OS Used       | Ubuntu 20.04 LTS  |
+| NIC           | 1 to Internet     |
 
 ## Install htm.core
-The `htm.core` is a Community Fork of the [nupic.core](https://github.com/numenta/nupic.core) repository with Python bindings. This implements the theory as described in [Numenta's BAMI](https://numenta.com/resources/biological-and-machine-intelligence/). At time of writing, this is the official repository to implement HTM algorithm. Follow the next steps for install. First, install essentials.
+The `htm.core` is a Community Fork of the [nupic.core](https://github.com/numenta/nupic.core) repository with Python bindings. This implements the theory as described in [Numenta's BAMI](https://numenta.com/resources/biological-and-machine-intelligence/). At time of writing, this is the official repository to implement HTM algorithm. Follow the next steps for installing. First, install essentials.
 ```bash
 # Update and upgrade the system
-sudo apt update && sudo apt upgrade
-sudo apt install gcc make cmake perl
-sudo apt install -y git
+sudo apt update && sudo apt upgrade -y
+sudo apt install gcc make cmake perl git -y
 ```
 Next, install simple python version management: [pyenv](https://github.com/pyenv/pyenv).
 ```bash
@@ -44,4 +47,4 @@ Finished processing dependencies for htm.core==2.1.15
 
 bindings /py/setup.py: Setup complete.
 ```
-With this procedure, you will finished the HTM essential libraries installation. 
+With this procedure, you will finished the HTM essential libraries installation.

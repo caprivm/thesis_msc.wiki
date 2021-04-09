@@ -7,20 +7,21 @@ This section is intended to show how OpenStack functionality can be tested by de
 | Disk          | 100 GB            |
 | OS Used       | Ubuntu 20.04 LTS  |
 
-Previously, the VM where the test is done must have MicroStack installed like show the section [Install MicroStack with Snap](microstack/Install-MicroStack-with-Snap). The content of this page are:
+Previously, the VM where the test is done must have MicroStack installed like show the section [Install MicroStack with Snap](https://github.com/caprivm/thesis_msc/wiki/Install-MicroStack-with-Snap). The content of this page are:
 
 - [Upload an Image Base to Openstack](#upload-an-image-base-to-openstack)
 - [Another Requeriments](#another-requeriments)
 - [Create the Instance](#create-the-instance)
 
 ## Upload an Image Base to Openstack
-Please consider that the exercise you want to carry out is to load an Ubuntu 18.04 LTS image and create an instance from this image. First, download the image in .QCOW2 format. At time of writing, the link to download this image is `https://cloud-images.ubuntu.com/bionic/current/bionic-server-cloudimg-amd64.img`.
+Please consider that the exercise you want to carry out is to load an Ubuntu 18.04 LTS image and create an instance from this image. First, download the image in `.QCOW2` format. At time of writing, the link to download this image is `https://cloud-images.ubuntu.com/bionic/current/bionic-server-cloudimg-amd64.img`.
 
 **Note:** This download assumes that the processor architecture where MicroStack is installed is **amd64**, please choose the option that suits your environment.
 
 ```bash
 cd /tmp/ && sudo apt udpate && sudo apt upgrade -y
 wget https://cloud-images.ubuntu.com/bionic/current/bionic-server-cloudimg-amd64.img
+# Upload the image to OpenStack
 microstack.openstack image create --disk-format qcow2 --container-format bare --public --file /tmp/bionic-server-cloudimg-amd64.img Ubuntu18.04     # Wait until the command finish
 ```
 You can verify the image uploading using the next command:
@@ -83,7 +84,7 @@ microstack.openstack server create --flavor FLAVOR_ID --image IMAGE_ID --user-da
 ```
 The next is an example for creating the instance using the before information:
 ```bash
-openstack server create --flavor 3 --image 7fefc80f-d745-4764-9389-00cc4a12585d --security-group default --user-data ubuntu.init --net-id 2bc176df-1a4b-4b37-9bc5-6504f206ac6e Ubuntu-Server
+miopenstack server create --flavor 3 --image 7fefc80f-d745-4764-9389-00cc4a12585d --security-group default --user-data ubuntu.init --net-id 2bc176df-1a4b-4b37-9bc5-6504f206ac6e Ubuntu-Server
 ```
 To verify the creation of the server you can execute the next commands:
 ```bash
@@ -91,6 +92,6 @@ microstack.openstack server list
 # +--------------------------------------+----------------+--------+--------------------------------------+----------+-----------+
 # | ID                                   | Name           | Status | Networks                             | Image    | Flavor    |
 # +--------------------------------------+----------------+--------+--------------------------------------+----------+-----------+
-# | 88f931a4-f6c6-4669-b967-722569e1d393 | Ubuntu-Server  | ACTIVE | SGI_ORAN=172.16.101.12, 10.80.81.172 |          | m1.medium |
+# | 88f931a4-f6c6-4669-b967-722569e1d393 | Ubuntu-Server  | ACTIVE | 10.80.81.172                         |          | m1.medium |
 # +--------------------------------------+----------------+--------+--------------------------------------+----------+-----------+
 ```
