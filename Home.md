@@ -4,7 +4,9 @@ The purpose of this Wiki is to include all the important information about the i
 ### Table of Content
 1. **OpenStack**
 
-   1.1. **[Install OpenStack with Snap MicroStack](terraform/Deploy-an-Instance-in-MicroStack-with-Terraform)**
+   1.1. **[Install OpenStack with Snap MicroStack](microstack/Install-MicroStack-with-Snap)**
+
+   1.2. **[Deploy an Instance for Testing OpenStack](microstack/Deploy-an-Instance-for-Testing-Openstack)**
 
 2. **Monitoring** 
   
