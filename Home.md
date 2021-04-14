@@ -8,6 +8,8 @@ The purpose of this Wiki is to include all the important information about the i
 
    1.2. **[Deploy an Instance for Testing OpenStack](https://github.com/caprivm/thesis_msc/wiki/Deploy-an-Instance-for-Testing-Openstack)**
 
+   1.3. **[Create an Application Credential in OpenStack](https://github.com/caprivm/thesis_msc/wiki/Create-an-Application-Credential-in-OpenStack)**
+
 2. **Monitoring** 
   
    2.1. **[Using Prometheus and Grafana for Virtual Resources Monitoring](https://github.com/caprivm/thesis_msc/wiki/Using-Prometheus-and-Grafana-for-Virtual-Resources-Monitoring)**
