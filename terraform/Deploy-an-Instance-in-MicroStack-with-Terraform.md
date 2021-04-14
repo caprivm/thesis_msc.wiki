@@ -7,7 +7,7 @@ This section is intended to show how to deploy an instance in OpenStack using Te
 | Disk              | 50 GB             |
 | OS Used           | Ubuntu 20.04 LTS  |
 
-The basic connection architecture is presented in the next figure:
+The basic connection architecture between OpenStack and Terraform is presented in the next figure:
 
 ![Terraform and OpenStack connection](uploads/terrafor_plus_openstack.png)
 
@@ -123,7 +123,7 @@ Please change the `OS_PASSWORD` and directly use the variable instead of enterin
 
 **/etc/environment**
 ```bash
-# Add to the end of file (/etc/environmet), the next OpenStack Credentials. Modify based on your values.
+# Add to the end of file (/etc/environmet), the next OpenStack Credentials. Modify based on your RC values.
 OS_AUTH_URL=http://localhost:5000/v3/
 OS_PROJECT_ID=7625993ecf6d4b759984126f50d5ce4a
 OS_PROJECT_NAME="default"
@@ -138,7 +138,7 @@ OS_IDENTITY_API_VERSION=3
 
 **~/.bashrc**
 ```bash
-# Add to the end of file (~/.bashrc), the next OpenStack Credentials. Modify based on your values.
+# Add to the end of file (~/.bashrc), the next OpenStack Credentials. Modify based on your RC values.
 export OS_AUTH_URL=http://localhost:5000/v3/
 export OS_PROJECT_ID=7625993ecf6d4b759984126f50d5ce4a
 export OS_PROJECT_NAME="default"
@@ -261,7 +261,7 @@ resource "openstack_networking_secgroup_rule_v2" "icmp_v4" {
 }
 
 ```
-Please see that the first part of file (named `provider "openstack"`) is empty. The reason is that, if this part is empty, Terraform queries the environment variables (`/etc/environment` or `~/.bashrc`) for the connection to OpenStack. You need to create an `user_data.tf` file in the folder `~/terraform/files/`. You can create it with `mkdir ~/terraform/files/` if before the `terraform` folder was created. The `user_data.tf` file is defined as shown. 
+Please see that the first part of file (named `provider "openstack"`) is empty. The reason is that, if this part is empty, Terraform queries the environment variables (`/etc/environment` or `~/.bashrc`) for the connection to OpenStack. You need to create an `user_data.tf` file in the folder `~/terraform/openstack/`. The `user_data.tf` file is defined as shown. 
 ```terraform
 data "template_file" "debian" {
   template = "${file("$HOME/terraform/files/debian.tpl")}"
@@ -375,7 +375,7 @@ prometh+   408  0.0  2.0 335540 10364 ?        Ssl  21:10   0:00 /usr/bin/promet
 debian     856  0.0  0.1   6148   884 pts/0    S+   21:10   0:00 grep -i prometh
 ```
 
-Also, you can see the web server that is initialized with the cloud init file using the IP of the instance (`10.20.20.165`). In your brwoser, type this IP and it displays the following message once Terraform configuration is applied.
+Also, you can see the web server that is initialized with the cloud init file using the IP of the instance (`10.20.20.165`). In your browser, type this IP and it displays the following message once Terraform configuration is applied.
 
 ![Basic Web Server](uploads/web_server_basic.PNG)
 
