@@ -129,4 +129,4 @@ The flowchart that represents the pseudocode above is in the next figure.
 
 **Note:** Please consider that the language of the figure is **Spanish**.
 
-![Autoscaling Flowchart](Flowchart_Algorithm.png)
+![Autoscaling Flowchart](uploads/Flowchart_Algorithm.png)
