@@ -11,6 +11,13 @@ The basic connection architecture between OpenStack and Terraform is presented i
 
 ![Terraform and OpenStack connection](uploads/terrafor_plus_openstack.png)
 
+The contents of this page are:
+
+- [Prerequisites](#prerequisites)
+- [Terraform Configuration](#terraform-configuration)
+  * [Cloud Init file](#cloud-init-file)
+  * [Build the Infrastructure](#build-the-infrastructure)
+
 # Prerequisites
 First, the system is updated and the necessary folders are created where the Terraform files will be placed. Execute the next commands for this:
 ```bash
@@ -62,6 +69,7 @@ Create a `instance.tf` file and put into them the next code (replace the values 
 * A network named `mgmt` must be defined before in OpenStack.
 * The floating IP `10.20.20.191` must be available.
 * Consider that a security group is creating with this Terraform execution. If you have an already security group, please edit this file and use the already group.
+* An already security group named `buster` must be available in OpenStack.
 
 ```bash
 provider "openstack" {

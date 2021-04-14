@@ -6,9 +6,9 @@ The purpose of this Wiki is to include all the important information about the i
 
    1.1. **[Install OpenStack with Snap MicroStack](https://github.com/caprivm/thesis_msc/wiki/Install-MicroStack-with-Snap)**
 
-   1.2. **[Deploy an Instance for Testing OpenStack](https://github.com/caprivm/thesis_msc/wiki/Deploy-an-Instance-for-Testing-Openstack)**
+   1.2. **[Create an Application Credential in OpenStack](https://github.com/caprivm/thesis_msc/wiki/Create-an-Application-Credential-in-OpenStack)**
 
-   1.3. **[Create an Application Credential in OpenStack](https://github.com/caprivm/thesis_msc/wiki/Create-an-Application-Credential-in-OpenStack)**
+   1.3. **[Deploy an Instance for Testing OpenStack](https://github.com/caprivm/thesis_msc/wiki/Deploy-an-Instance-for-Testing-Openstack)**
 
 2. **Monitoring** 
   
@@ -21,3 +21,9 @@ The purpose of this Wiki is to include all the important information about the i
 4. **Terraform and autoscaling**
   
    4.1. **[Deploy an Instance in MicroStack with Terraform](https://github.com/caprivm/thesis_msc/wiki/Deploy-an-Instance-in-MicroStack-with-Terraform)**
+
+   4.2. **[Deploy a Second Instance using Already Resources in OpenStack with Terraform](https://github.com/caprivm/thesis_msc/wiki/Deploy-a-Second-Instance-using-Already-Resources-in-OpenStack)**
+
+   4.3. **[Algorithm for Autoscaling Proactively Instances]()
+
+   4.4. **[Autoscaling Algorithm Implementation using OpenStack, Terraform and HTM]() 

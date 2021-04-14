@@ -175,6 +175,7 @@ In the `~/terraform/openstack` folder is necessary to create a main file. The co
 * A network named `mgmt` must be defined before in OpenStack.
 * The floating IP `10.20.20.165` must be available.
 * Consider that a security group is creating with this Terraform execution. If you have an already security group, please edit this file and use the already group.
+
 ```terraform
 provider "openstack" {
 }
