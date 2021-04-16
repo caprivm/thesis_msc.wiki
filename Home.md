@@ -18,12 +18,14 @@ The purpose of this Wiki is to include all the important information about the i
   
    3.1. **[Install HTM](https://github.com/caprivm/thesis_msc/wiki/Install-HTM)**
 
-4. **Terraform and autoscaling**
+4. **Terraform**
   
    4.1. **[Deploy an Instance in MicroStack with Terraform](https://github.com/caprivm/thesis_msc/wiki/Deploy-an-Instance-in-MicroStack-with-Terraform)**
 
    4.2. **[Deploy a Second Instance using Already Resources in OpenStack with Terraform](https://github.com/caprivm/thesis_msc/wiki/Deploy-a-Second-Instance-using-Already-Resources-in-OpenStack)**
 
-   4.3. **[Algorithm for Autoscaling Proactively Instances](https://github.com/caprivm/thesis_msc/wiki/Algorithm-for-Autoscaling-Proactively-Instances)**
+5. **Autoscaling**
 
-   4.4. **[Autoscaling Algorithm Implementation using OpenStack, Terraform and HTM]() 
+   5.1. **[Algorithm for Autoscaling Proactively Instances](https://github.com/caprivm/thesis_msc/wiki/Algorithm-for-Autoscaling-Proactively-Instances)**
+
+   5.2. **[Autoscaling Algorithm Implementation using OpenStack, Terraform and HTM](https://github.com/caprivm/thesis_msc/wiki/Autoscaling-Algorithm-Implementation-using-OpenStack-and-Terraform-in-Addition-with-HTM)**
