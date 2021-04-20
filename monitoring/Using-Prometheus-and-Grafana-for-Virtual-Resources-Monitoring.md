@@ -1,4 +1,12 @@
 # Introduction
+To get a single-node Prometheus + Grafana, the minimum hardware and operative system requirements are:
+
+| Feature       | Value             |
+|---------------|-------------------|
+| CPU           | 4                 |
+| RAM           | 8 GiB             |
+| Disk          | 100 GB            |
+| OS Used       | Ubuntu 20.04 LTS  |
 
 The contents of this page are:
 
@@ -129,7 +137,7 @@ When finish this procedure, wait for data to load on Prometheus and update the d
 
 _**Reference:**_ _https://yetiops.net/posts/prometheus-service-discovery-openstack/_
 
-## Get Prmetheus Data using Grafana API
+## Get Prometheus Data using Grafana API
 A function that can be very useful when using Grafana is how I can obtain, from the CLI, a specific data from one of the graphs that the dashboard contains. For this, based on the example dashboard presented, to obtain data from the time series shown in one of its graphs, it is necessary to make use of the Grafana API or endpoint. For this, consider the following procedure.
 
 1. You must access the interface where you have the Grafana dashboard. Once there, it is necessary to go to the graph or chart from which the data is to be extracted and click on the title to display a series of options. From these options, the `Inspect` option must be selected and then `Query`, as shown in the figure.
@@ -178,7 +186,7 @@ if __name__ == "__main__":
     main()
 ```
 
-Then, using the `date_start` and `date_end` values, do the following query to the Grafana endpoint using the `curl` package. Assume you are on a Linux OS and you have this option installed. The command that is executed to obtain this data is the following:
+Then, using the `date_start` and `date_end` values, do the following query to the Grafana endpoint using the `curl` package.  Please note that `date_start = date_end - 300`, this means that we are getting timestamps for a period of 5 minutes (300 seconds) from the current instant. Modify the value according to your need. Assume you are on a Linux OS and you have this option installed. The command that is executed to obtain this data is the following:
 
 ```bash
 curl -u admin:<password_admin_grafana> -sb -H \"Accept: application/json\" \"http://localhost:3000/api/datasources/proxy/1/api/v1/query_range?query=sum%20by%20(mode)(irate(node_cpu_seconds_total%7Bmode%3D%27idle%27%2Cinstance%3D%2210.80.81.165%3A9100%22%2Cjob%3D%22openstack%22%7D%5B5m%5D))%20*%20100&start="+str(date_start)+"&end="+str(date_end)+"&step=30\" | jq -r \'.data.result[].values[-1][1]\'
