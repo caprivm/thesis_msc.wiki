@@ -55,7 +55,7 @@ Before implementing the algorithm, consider the following considerations:
 2. Horizontal scaling is prioritized over vertical.
 3. As a starting point, a single instance is implemented with an HTTP server based on the `apache2` library. The traffic is demanded from a VM that stresses the server.
 4. As the server is stressed, using Apache Bench (`ab` hereinafter), the response time to changes in service demand is measured.
-5. CPU is stressed using `ab`. However, `ab` has been shown to have little significant impact on RAM, so an additional package called` stress-ng` is used to stress RAM. On the other hand, the traffic on the network interfaces also varies when using `ab`.
+5. CPU is stressed using `ab`. However, `ab` has been shown to have little significant impact on RAM, so an additional package called `stress-ng` is used to stress RAM. On the other hand, the traffic on the network interfaces also varies when using `ab`.
 6. When any of the autoscaling policies are met, a new instance is provisioned with Terraform. An external load balancer is not implemented.
 7. Also with Terraform, instances are eliminated when the demand for resources decreases to levels below defined thresholds.
 8. A persistent storage service is not implemented to maintain the configuration data of the created or deleted instances. This means that any type of configuration must be carried out during the creation of the machine, using for example a cloud init file, or later through a script.
