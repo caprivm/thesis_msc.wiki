@@ -20,7 +20,7 @@ n_instances = 1;
 variables = get(data);
 while(true) {
     if(variables != NULL) {
-        print "Not data was returned.";
+        print "Data is available.";
         while(variables != NULL) {
             if(x[t] > threshold_x_max) {
                 if(pd_x > threshold_x_max) {
@@ -118,7 +118,7 @@ while(true) {
     }
     }
     else {
-        print "Retrying get data.";
+        print "No data was returned. Retrying get data.";
         t = t + 1;
     }
 }
