@@ -130,7 +130,7 @@ The cloud init file is in the same folder as above. After making the necessary m
 # Autoscaling Algorithm Implemented with Python
 All the code is implemented in Python, it can be consulted at [this link](https://raw.githubusercontent.com/caprivm/thesis_msc/master/HTM/autoscaling.py).
 
-**NOTE:** The `building_htm` function in the Python code defines the configuration parameters used to implement the HTM.
+**NOTE:** The `building_htm()` function in the Python code defines the configuration parameters used to implement the HTM.
 
 Consider the following procedure to implement the autoscaling algorithm. Please make sure you have previously installed Python version 3.7.9 as explained in [Prerequisites](#prerequisites).
 ```bash
@@ -139,3 +139,14 @@ python autoscaling.py
 ```
 
 # Expected Results
+By combining the resource demand caused by `apache-bench` and` stress-ng` periodically, it is possible to simulate a scenario that approximates a real demand. The periodic form is obtained by following a periodic trend that tries to imitate a real behavior in the demand for resources. When the simulation is running, you can consult the Grafana dashboard to see that the script fluctuates the behavior of the CPU and RAM. The following figure shows an example of what happens in this dashboard.
+
+![Example in Grafana](uploads/stress_load_ram_server2.png)
+
+The graph shows only the behavior when the VM is stressed. However, the algorithm performs its autoscaling tasks when required. Please consider the following graph to understand the expected results.
+
+**NOTE:** Please consider that the language of the figure is **Spanish**.
+
+![Autoscaling](auto_scaling_policies.png)
+
+The first stage consists of generating the dynamic demand for resources. Then, once HTM is building, the reactive/proactive behavior of the demand, activate the different decisions made within the autoscaling algorithm. In this way, the second stage shows the moment in which the demand is evaluated, the third the moment in which the thresholds are exceeded to carry out the scaling (fourth stage) and stabilize the service (fifth stage).
