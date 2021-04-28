@@ -147,6 +147,6 @@ The graph shows only the behavior when the VM is stressed. However, the algorith
 
 **NOTE:** Please consider that the language of the figure is **Spanish**.
 
-![Autoscaling](auto_scaling_policies.png)
+![Autoscaling](uploads/auto_scaling_policies.png)
 
 The first stage consists of generating the dynamic demand for resources. Then, once HTM is building, the reactive/proactive behavior of the demand, activate the different decisions made within the autoscaling algorithm. In this way, the second stage shows the moment in which the demand is evaluated, the third the moment in which the thresholds are exceeded to carry out the scaling (fourth stage) and stabilize the service (fifth stage).
